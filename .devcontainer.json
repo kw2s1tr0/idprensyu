@@ -1,0 +1,7 @@
+{
+    "name": "app",
+    "dockerComposeFile": "docker/compose.yml",
+    "workspaceFolder": "/app",
+    "service": "app",
+    "runServices": ["app", "keycloak", "mailpit"]
+}

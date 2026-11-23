@@ -1,0 +1,50 @@
+name: app
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/app/Dockerfile
+    volumes:
+      - type: bind
+        source: ..
+        target: /app
+      - type: volume
+        source: codex-data
+        target: /root/.codex
+    tty: true
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+
+  keycloak:
+    build:
+      context: ./keycloak
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+
+  terraform:
+    image: hashicorp/terraform:1.14.0
+    profiles: [tools]
+    working_dir: /workspace
+    command: ["version"]
+    volumes:
+      - type: bind
+        source: ../terraform
+        target: /workspace
+
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  codex-data:
+    external: true
+    name: codex-data
+  keycloak-data:
