@@ -9,6 +9,8 @@ RUN apt-get update && \
     git && \
     rm -rf /var/lib/apt/lists/*
 
+RUN npm install --global pnpm
+
 RUN mkdir -p /app /codex && \
     chown node:node /app /codex
 
