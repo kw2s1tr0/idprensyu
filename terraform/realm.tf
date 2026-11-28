@@ -11,10 +11,4 @@ resource "keycloak_realm" "practice" {
     require_resident_key          = "Yes"
     user_verification_requirement = "required"
   }
-
-  smtp_server {
-    host = "mailpit"
-    port = 1025
-    from = "no-reply@example.test"
-  }
 }

@@ -3,6 +3,11 @@ resource "keycloak_user" "demo_employee" {
   username = "demo-employee"
   email    = "demo-employee@example.test"
 
+  initial_password {
+    value     = "demo-employee"
+    temporary = false
+  }
+
   attributes = {
     "company-id"    = "company-b"
     "employee-id"   = "B-0001"
@@ -11,17 +16,4 @@ resource "keycloak_user" "demo_employee" {
   }
 
   depends_on = [keycloak_realm_user_profile.employees]
-}
-
-resource "terraform_data" "demo_employee_registration_email" {
-  triggers_replace = keycloak_user.demo_employee.id
-
-  provisioner "local-exec" {
-    command = "/bin/sh \"${path.module}/send-passkey-registration.sh\""
-    environment = {
-      KEYCLOAK_URL   = local.keycloak_url
-      KEYCLOAK_REALM = keycloak_realm.practice.realm
-      KEYCLOAK_USER  = keycloak_user.demo_employee.id
-    }
-  }
 }

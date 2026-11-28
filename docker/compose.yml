@@ -30,8 +30,7 @@ services:
       retries: 24
 
   keycloak:
-    build:
-      context: ./keycloak
+    image: quay.io/keycloak/keycloak:26.8.2
     command: ["start-dev"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -63,8 +62,7 @@ services:
       retries: 24
 
   terraform:
-    build:
-      context: ./terraform
+    image: hashicorp/terraform:1.14.0
     working_dir: /workspace
     environment:
       KEYCLOAK_PASSWORD: ${KEYCLOAK_PASSWORD:-admin}
@@ -75,26 +73,14 @@ services:
     depends_on:
       keycloak:
         condition: service_healthy
-      mailpit:
-        condition: service_healthy
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
         terraform init -input=false
         exec terraform apply -input=false -auto-approve -lock-timeout=60s
 
-  mailpit:
-    image: axllent/mailpit:v1.27.4
-    environment:
-      MP_DATABASE: /data/mailpit.db
-    ports:
-      - "127.0.0.1:8025:8025"
-    volumes:
-      - mailpit-data:/data
-
 volumes:
   codex-data:
     external: true
     name: codex-data
   keycloak-postgres-data:
-  mailpit-data:
