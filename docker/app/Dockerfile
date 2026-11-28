@@ -9,8 +9,20 @@ RUN apt-get update && \
     git && \
     rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://chatgpt.com/codex/install.sh | sh
+RUN mkdir -p /app /codex && \
+    chown node:node /app /codex
 
-ENV PATH="/root/.local/bin:${PATH}"
+USER node
+
+ENV PATH="/home/node/.local/bin:${PATH}"
+
+RUN curl -fsSL https://chatgpt.com/codex/install.sh | \
+    CODEX_NON_INTERACTIVE=1 sh
+
+ENV CODEX_HOME=/codex
+
+RUN echo "alias codex='codex --no-daemon'" >> ~/.bashrc
 
 WORKDIR /app
+
+RUN codex --version
