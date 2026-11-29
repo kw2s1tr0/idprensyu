@@ -52,7 +52,7 @@ docker compose -f docker/compose.yml logs terraform
 - `users.tf` は、ログインと社員属性の確認に使うテストユーザーを1人作成します。
 - `intranet-portal` は Hono と htmx で作る社内ポータル向けの `CONFIDENTIAL` クライアントです。Hono が `http://localhost:3000/callback` で認可コードを受け取り、PKCE（S256）とクライアントシークレットを使ってトークンに交換する想定です。ブラウザの htmx リクエストは Hono 側のセッションを使います。
 
-クライアントシークレットは Keycloak が生成します。管理画面の Clients → intranet-portal → Credentials で確認し、Hono サーバーの環境変数に設定します。Terraform の状態ファイルにもシークレットが記録されるため、状態ファイルは機密情報として扱います。
+Compose は開発用のクライアントシークレットを Hono と Terraform に渡します。Terraform の適用時に、同じ値が Keycloak の `intranet-portal` クライアントに設定されます。値を変更する場合は、Docker ホスト側で `KEYCLOAK_CLIENT_SECRET` を指定して Compose を起動してください。Terraform の状態ファイルにもシークレットが記録されます。
 
 設定を再適用する場合は、`terraform` サービスを起動します。
 
